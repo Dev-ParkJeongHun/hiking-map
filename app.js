@@ -3,6 +3,8 @@ const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const num=n=>Number(n).toLocaleString('ko-KR');
+// 적은 수도 0%로 보이지 않게 소수점을 늘리고, 다 채우기 전에는 100%가 되지 않게 내림한다
+const pct=(a,b)=>{if(!a||!b)return'0%';if(a>=b)return'100%';const p=a/b*100,k=p<.1?100:10;return Math.max(.01,Math.floor(p*k+1e-9)/k)+'%'};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const nice=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')?d.split('-').map(Number).join('. ')+'.':'날짜 없음';
 const cho=s=>[...s].map(c=>{const k=c.charCodeAt()-44032;return k>=0&&k<11172?'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[k/588|0]:c}).join('');
@@ -198,13 +200,13 @@ let last=0;
 function changed(){
   if(!M.length)return;rescue();
   const ids=Object.keys(rec).filter(i=>by[i]),n=ids.length;
-  $('n').textContent=num(n);$('all').textContent=num(M.length);for(const t of tabs)t.c=t.n==='전국'?M.length:M.filter(m=>m.sd.includes(t.n)).length;document.body.classList.toggle('up',n>0);
+  $('n').textContent=num(n);$('all').textContent=num(M.length);$('pct').textContent=pct(n,M.length);for(const t of tabs)t.c=t.n==='전국'?M.length:M.filter(m=>m.sd.includes(t.n)).length;document.body.classList.toggle('up',n>0);
   if(ready&&last>=0&&n===last+1){
     const l=level(n),d=tabs.find(t=>t.n!=='전국'&&t.d<t.c&&ids.filter(i=>by[i].sd.includes(t.n)).length===t.c);
     if(d)toast(d.e.firstChild.data+' 산을 모두 다녀왔어요.');else if(l>level(last))toast(LV[l-1][1]+' 단계가 되었어요.');
   }
   last=n;const l=level(n),nx=LV[l];$('lv').textContent=(l?LV[l-1][1]:'첫 산을 기록해 보세요')+(l&&nx?`, ${nx[1]}까지 ${num(nx[0]-n)}곳`:'');
-  for(const t of tabs){t.d=ids.filter(i=>t.n==='전국'||by[i].sd.includes(t.n)).length;t.e.lastChild.textContent=num(t.d)+' / '+num(t.c);t.e.setAttribute('aria-pressed',t.n===tab)}
+  for(const t of tabs){t.d=ids.filter(i=>t.n==='전국'||by[i].sd.includes(t.n)).length;t.e.children[0].textContent=pct(t.d,t.c);t.e.lastChild.textContent=num(t.d)+' / '+num(t.c);t.e.setAttribute('aria-pressed',t.n===tab)}
   group();ask();list();card();
 }
 const LB={"서울":[1995,1541],"인천":[1164,1762],"경기":[2519,2366],"세종":[2402,3368]};  // 겹치지 않게 옮긴 이름 자리
@@ -214,7 +216,7 @@ const level=n=>LV.filter(l=>l[0]<=n).length;
 function mkTabs(l){
   const order='서울 인천 경기 강원 충북 충남 대전 세종 전북 전남광주 경북 대구 경남 부산 울산 제주'.split(' '),q=(a,p)=>a.sort((x,y)=>x-y)[Math.min(a.length-1,Math.floor(a.length*p))];
   tabs=['전국',...order].map(n=>{
-    const s=n==='전국'?M:M.filter(m=>m.sd[0]===n),e=document.createElement('button');e.type='button';e.dataset.t=n;e.append(n==='전남광주'?'전남·광주':n,document.createElement('small'));$('tabs').append(e);
+    const s=n==='전국'?M:M.filter(m=>m.sd[0]===n),e=document.createElement('button');e.type='button';e.dataset.t=n;e.append(n==='전남광주'?'전남·광주':n,document.createElement('i'),document.createElement('small'));$('tabs').append(e);
     const t={n,e,c:n==='전국'?M.length:M.filter(m=>m.sd.includes(n)).length};
     if(n!=='전국'){t.p=l[n];const x=()=>s.map(m=>m.c[0]),y=()=>s.map(m=>m.c[1]);const p=n==='인천'?.2:.02;t.b=[q(x(),p)-150,q(y(),.02)-150,q(x(),.98)+150,q(y(),.98)+150];t.l=LB[n]||[(t.b[0]+t.b[2])/2,(t.b[1]+t.b[3])/2]}
     return t});
@@ -233,7 +235,7 @@ const mk='<svg viewBox="0 0 40 34" aria-hidden="true"><path class="b" d="M4 32c-
 function list(){
   if(!tabs.length)return;
   const q=$('q').value.replace(/\s/g,''),t=tabs.find(t=>t.n===tab),nm=tab==='전국'?'전국':t.e.firstChild.data;let r;
-  $('where').textContent=q?'찾은 산':`${nm} ${num(t.c)}곳 중 ${num(t.d)}곳`;$('bar').style.width=(t.d?Math.max(3,t.d/t.c*100):0)+'%';$('top').lastElementChild.hidden=$('seg').hidden=!!q;
+  $('where').innerHTML=q?'찾은 산':`<span>${nm} ${num(t.c)}곳 중 ${num(t.d)}곳</span><em>${pct(t.d,t.c)}</em>`;$('bar').style.width=(t.d?Math.max(3,t.d/t.c*100):0)+'%';$('top').lastElementChild.hidden=$('seg').hidden=!!q;
   $('s0').setAttribute('aria-pressed',!seg);$('s1').setAttribute('aria-pressed',!!seg);
   if(q){
     const c=/^[ㄱ-ㅎ]+$/.test(q),s=m=>{const n=c?m.ch:m.name;return n===q?0:n.startsWith(q)?1:n.includes(q)?2:!c&&(m.reg+m.name).replace(/\s/g,'').includes(q)?3:9};
