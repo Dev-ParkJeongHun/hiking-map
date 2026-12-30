@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=0350afc0">
 </head>
 <body>
 <header>
@@ -21,7 +21,7 @@
     <path class="body" d="M8 78C2 78 2 70 7 63L38 25q14-14 27 0L94 63c5 7 5 15-1 15z"/>
     <path d="M34 30 38 25q14-14 27 0l5 7q-5 7-10 1-5 8-11 0-6 6-15-3z" fill="var(--snow)"/>
   </svg>
-  <div><h1>나만의 등산지도</h1><p id="count"><b id="n">0</b> / <span id="all">0</span>곳 다녀왔어요 <b id="pct">0%</b></p><p id="lv"></p></div>
+  <div><h1>나만의 등산지도</h1><p id="count"><b id="n">0</b> / <span id="all">0</span>곳 다녀왔어요 <b id="pct">(0%)</b></p><p id="lv"></p></div>
 </header>
 <div id="find"><input id="q" type="search" placeholder="산 이름으로 찾기" aria-label="산 이름으로 찾기" autocomplete="off"><button id="logb" type="button" aria-expanded="false">목록</button></div>
 <nav id="tabs" aria-label="시/도"></nav>
@@ -40,6 +40,6 @@
   <small id="src">지도 자료: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 기여자</a>, <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps</a>, Mapzen, 산림청</small>
   <div id="toast" role="status" hidden></div>
 </main>
-<script src="app.js"></script>
+<script src="app.js?v=0350afc0"></script>
 </body>
 </html>

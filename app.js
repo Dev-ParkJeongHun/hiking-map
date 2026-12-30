@@ -1,4 +1,5 @@
 {
+const VER=(document.currentScript?.src.match(/app\.js(\?v=[0-9a-f]{8})$/)||[])[1]||'';   // GitHub용은 app.js?v=…의 값을 자료 주소에도 붙여 예전 파일이 섞이지 않게 한다
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -44,7 +45,7 @@ const U=.5;                            // 데이터 1 = 반 격자(약 61m)
 let M=[],by={},land,borders,shade,W=0,H=0,dpr=1,v={x:0,y:0,k:1},fit=1,sel=null,tab='전국',tabs=[],seg=0,lim=80,anim={},paths={},C={},raf=0;
 const path=r=>{const p=new Path2D();let x=r[0],y=r[1];p.moveTo(x,y);for(let i=2;i<r.length;i+=2)p.lineTo(x+=r[i],y+=r[i+1]);p.closePath();return p};
 const box=r=>{let x=r[0],y=r[1],a=x,b=y,c=x,d=y;for(let i=2;i<r.length;i+=2){x+=r[i];y+=r[i+1];if(x<a)a=x;if(x>c)c=x;if(y<b)b=y;if(y>d)d=y}return[a,b,c,d]};
-function colors(){const t=document.createElement('i');document.body.append(t);for(const k of['sea','land','hill','edge','c0','c1','c2','c3','c4','c5','r0','r1','r2','r3','r4','ink','bg']){t.style.color='var(--'+k+')';C[k]=getComputedStyle(t).color}t.remove()}
+function colors(){const t=document.createElement('i');document.body.append(t);for(const k of['sea','land','hill','edge','c0','c1','c2','c3','c4','c5','r0','r1','r2','r3','r4','ink','bg','btn']){t.style.color='var(--'+k+')';C[k]=getComputedStyle(t).color}t.remove()}
 function group(){
   const a=new Path2D(),b={},now=performance.now();
   for(const m of M){if(rec[m.id]){if(!(now-anim[m.id]<800))(b[m.co]??=new Path2D()).addPath(m.p)}else a.addPath(m.p)}
@@ -57,7 +58,7 @@ const mk1=([id,name,h,reg,top,c,r,sd,f,co])=>({co:'c'+(co||0),id,name,h,reg,top,
 let old=null;
 function rescue(){
   if(old||!M.length||!Object.keys(rec).some(i=>!by[i]))return;
-  old=fetch('old.json').then(r=>r.json()).then(a=>{const n=a.filter(r=>rec[r[0]]&&!by[r[0]]).map(mk1);if(!n.length)return;n.forEach(m=>{m.gone=1;by[m.id]=m});M=M.concat(n);changed()}).catch(()=>{old=null});
+  old=fetch('old.json'+VER).then(r=>r.json()).then(a=>{const n=a.filter(r=>rec[r[0]]&&!by[r[0]]).map(mk1);if(!n.length)return;n.forEach(m=>{m.gone=1;by[m.id]=m});M=M.concat(n);changed()}).catch(()=>{old=null});
 }
 const ask=()=>{if(!raf)raf=requestAnimationFrame(draw)};
 function draw(){
@@ -108,8 +109,8 @@ function labels(s){
     g.lineWidth=4;g.strokeStyle=C.bg;g.strokeText(m.name,x,y);g.fillStyle=C.ink;g.fillText(m.name,x,y);
   };
   if(tab==='전국'&&z<1.8&&!s){
-    for(const t of tabs)if(t.b){const x=t.l[0]*v.k+v.x,y=t.l[1]*v.k+v.y,n=t.e.firstChild.data;
-      g.font='700 16px "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';g.lineWidth=5;g.strokeStyle=C.bg;g.strokeText(n,x,y);g.fillStyle=C.ink;g.fillText(n,x,y)}
+    for(const t of tabs)if(t.b){const x=t.l[0]*v.k+v.x,n=t.e.firstChild.data,y=t.l[1]*v.k+v.y-(n==='제주'?18:0);
+      g.font='700 16px "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';g.lineWidth=5;g.strokeStyle=C.bg;g.strokeText(n,x,y);g.fillStyle=C.ink;g.fillText(n,x,y);if(t.d){const p=`(${pct(t.d,t.c)})`;g.font='700 13px "IBM Plex Sans KR","Malgun Gothic",sans-serif';g.strokeText(p,x,y+16);g.fillStyle=C.btn;g.fillText(p,x,y+16)}}
     return;
   }
   if(s)put(s,true);
@@ -200,13 +201,13 @@ let last=0;
 function changed(){
   if(!M.length)return;rescue();
   const ids=Object.keys(rec).filter(i=>by[i]),n=ids.length;
-  $('n').textContent=num(n);$('all').textContent=num(M.length);$('pct').textContent=pct(n,M.length);for(const t of tabs)t.c=t.n==='전국'?M.length:M.filter(m=>m.sd.includes(t.n)).length;document.body.classList.toggle('up',n>0);
+  $('n').textContent=num(n);$('all').textContent=num(M.length);$('pct').textContent=`(${pct(n,M.length)})`;for(const t of tabs)t.c=t.n==='전국'?M.length:M.filter(m=>m.sd.includes(t.n)).length;document.body.classList.toggle('up',n>0);
   if(ready&&last>=0&&n===last+1){
     const l=level(n),d=tabs.find(t=>t.n!=='전국'&&t.d<t.c&&ids.filter(i=>by[i].sd.includes(t.n)).length===t.c);
     if(d)toast(d.e.firstChild.data+' 산을 모두 다녀왔어요.');else if(l>level(last))toast(LV[l-1][1]+' 단계가 되었어요.');
   }
   last=n;const l=level(n),nx=LV[l];$('lv').textContent=(l?LV[l-1][1]:'첫 산을 기록해 보세요')+(l&&nx?`, ${nx[1]}까지 ${num(nx[0]-n)}곳`:'');
-  for(const t of tabs){t.d=ids.filter(i=>t.n==='전국'||by[i].sd.includes(t.n)).length;t.e.children[0].textContent=pct(t.d,t.c);t.e.lastChild.textContent=num(t.d)+' / '+num(t.c);t.e.setAttribute('aria-pressed',t.n===tab)}
+  for(const t of tabs){t.d=ids.filter(i=>t.n==='전국'||by[i].sd.includes(t.n)).length;t.e.children[0].textContent=num(t.d)+'곳 ';t.e.children[1].textContent=`(${pct(t.d,t.c)})`;t.e.setAttribute('aria-pressed',t.n===tab)}
   group();ask();list();card();
 }
 const LB={"서울":[1995,1541],"인천":[1164,1762],"경기":[2519,2366],"세종":[2402,3368]};  // 겹치지 않게 옮긴 이름 자리
@@ -216,7 +217,7 @@ const level=n=>LV.filter(l=>l[0]<=n).length;
 function mkTabs(l){
   const order='서울 인천 경기 강원 충북 충남 대전 세종 전북 전남광주 경북 대구 경남 부산 울산 제주'.split(' '),q=(a,p)=>a.sort((x,y)=>x-y)[Math.min(a.length-1,Math.floor(a.length*p))];
   tabs=['전국',...order].map(n=>{
-    const s=n==='전국'?M:M.filter(m=>m.sd[0]===n),e=document.createElement('button');e.type='button';e.dataset.t=n;e.append(n==='전남광주'?'전남·광주':n,document.createElement('i'),document.createElement('small'));$('tabs').append(e);
+    const s=n==='전국'?M:M.filter(m=>m.sd[0]===n),e=document.createElement('button');e.type='button';e.dataset.t=n;e.append(n==='전남광주'?'전남·광주':n,document.createElement('small'),document.createElement('b'));$('tabs').append(e);
     const t={n,e,c:n==='전국'?M.length:M.filter(m=>m.sd.includes(n)).length};
     if(n!=='전국'){t.p=l[n];const x=()=>s.map(m=>m.c[0]),y=()=>s.map(m=>m.c[1]);const p=n==='인천'?.2:.02;t.b=[q(x(),p)-150,q(y(),.02)-150,q(x(),.98)+150,q(y(),.98)+150];t.l=LB[n]||[(t.b[0]+t.b[2])/2,(t.b[1]+t.b[3])/2]}
     return t});
@@ -235,7 +236,7 @@ const mk='<svg viewBox="0 0 40 34" aria-hidden="true"><path class="b" d="M4 32c-
 function list(){
   if(!tabs.length)return;
   const q=$('q').value.replace(/\s/g,''),t=tabs.find(t=>t.n===tab),nm=tab==='전국'?'전국':t.e.firstChild.data;let r;
-  $('where').innerHTML=q?'찾은 산':`<span>${nm} ${num(t.c)}곳 중 ${num(t.d)}곳</span><em>${pct(t.d,t.c)}</em>`;$('bar').style.width=(t.d?Math.max(3,t.d/t.c*100):0)+'%';$('top').lastElementChild.hidden=$('seg').hidden=!!q;
+  $('where').innerHTML=q?'찾은 산':`<span>${nm} ${num(t.d)} / ${num(t.c)}곳</span><em>(${pct(t.d,t.c)})</em>`;$('bar').style.width=(t.d?Math.max(3,t.d/t.c*100):0)+'%';$('top').lastElementChild.hidden=$('seg').hidden=!!q;
   $('s0').setAttribute('aria-pressed',!seg);$('s1').setAttribute('aria-pressed',!!seg);
   if(q){
     const c=/^[ㄱ-ㅎ]+$/.test(q),s=m=>{const n=c?m.ch:m.name;return n===q?0:n.startsWith(q)?1:n.includes(q)?2:!c&&(m.reg+m.name).replace(/\s/g,'').includes(q)?3:9};
@@ -294,7 +295,7 @@ async function courses(m){
   crs={id:m.id,on:0};const me=crs;card(true);
   const k=[...m.id].reduce((a,c)=>a+c.charCodeAt(),0)%60;
   try{
-    const f=await(files[k]??=fetch(`r/${k}.json`).then(r=>{if(!r.ok)throw 0;return r.json()})),o=f[m.id];if(crs!==me)return;
+    const f=await(files[k]??=fetch(`r/${k}.json`+VER).then(r=>{if(!r.ok)throw 0;return r.json()})),o=f[m.id];if(crs!==me)return;
     me.o=o?.[0]||0;
     me.c=(o?.[1]||[]).map(([n,len,up,dn,t1,t2,lv,l])=>{const e=[],q=[],p=new Path2D();let x=0,y=0,h=0;for(let i=0;i<l.length;i+=3){x+=l[i];y+=l[i+1];h+=l[i+2];e.push([x,y,h]);const a=xy(x,y);q.push(a);i?p.lineTo(...a):p.moveTo(...a)}return{n,len,up,dn,t1,t2,lv,e,q,p}});
   }catch{delete files[k];if(crs!==me)return;me.bad=true}
@@ -360,7 +361,7 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{colors(
 async function start(s){
   colors();
   try{
-    const get=f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.json()});
+    const get=f=>fetch(f+VER).then(r=>{if(!r.ok)throw 0;return r.json()});
     const[a,l]=await Promise.all([get('mountains.json'),get('land.json')]);
     M=a.map(mk1);M.forEach(m=>by[m.id]=m);
     land=new Path2D();borders=new Path2D();const lp={};for(const[n,...d]of l){lp[n]=new Path2D();for(const r of d){const p=path(r);land.addPath(p);borders.addPath(p);lp[n].addPath(p)}}
@@ -372,7 +373,7 @@ async function start(s){
   if(s&&tabs.some(t=>t.n===s.tab))tab=s.tab;if(s?.seg)seg=1;if(s?.q)$('q').value=s.q;
   if(by[s?.sel])sel=s.sel;
   changed();if(s?.memo&&$('m'))$('m').value=s.memo;
-  const im=new Image();im.onload=()=>{shade=im;ask()};im.src='shade.webp';
+  const im=new Image();im.onload=()=>{shade=im;ask()};im.src='shade.webp'+VER;
   document.fonts?.load('500 14px "IBM Plex Sans KR"',[...new Set(M.map(m=>m.name).join(''))].join('')).then(ask,ask);
   store();
 }
