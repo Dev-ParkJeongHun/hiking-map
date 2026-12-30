@@ -96,7 +96,7 @@ function draw(){
   }else labels(s);
   if(more)ask();
 }
-const mine=m=>tab==='전국'||m.sd.includes(tab);
+const mine=m=>tab==='전국'||m.sd[0]===tab;
 function tag(t,q,dy){g.textAlign='center';g.textBaseline='middle';g.font='700 15px "IBM Plex Sans KR","Malgun Gothic",sans-serif';const w=g.measureText(t).width/2+6,x=Math.max(w,Math.min(W-w,q[0]*v.k+v.x)),y=q[1]*v.k+v.y+dy;g.lineWidth=5;g.strokeStyle=C.bg;g.strokeText(t,x,y);g.fillStyle=C.ink;g.fillText(t,x,y)}
 function labels(s){
   g.setTransform(dpr,0,0,dpr,0,0);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
@@ -201,13 +201,13 @@ let last=0;
 function changed(){
   if(!M.length)return;rescue();
   const ids=Object.keys(rec).filter(i=>by[i]),n=ids.length;
-  $('n').textContent=num(n);$('all').textContent=num(M.length);$('pct').textContent=`(${pct(n,M.length)})`;for(const t of tabs)t.c=t.n==='전국'?M.length:M.filter(m=>m.sd.includes(t.n)).length;document.body.classList.toggle('up',n>0);
+  $('n').textContent=num(n);$('all').textContent=num(M.length);$('pct').textContent=`(${pct(n,M.length)})`;for(const t of tabs)t.c=t.n==='전국'?M.length:M.filter(m=>m.sd[0]===t.n).length;document.body.classList.toggle('up',n>0);
   if(ready&&last>=0&&n===last+1){
-    const l=level(n),d=tabs.find(t=>t.n!=='전국'&&t.d<t.c&&ids.filter(i=>by[i].sd.includes(t.n)).length===t.c);
+    const l=level(n),d=tabs.find(t=>t.n!=='전국'&&t.d<t.c&&ids.filter(i=>by[i].sd[0]===t.n).length===t.c);
     if(d)toast(d.e.firstChild.data+' 산을 모두 다녀왔어요.');else if(l>level(last))toast(LV[l-1][1]+' 단계가 되었어요.');
   }
   last=n;const l=level(n),nx=LV[l];$('lv').textContent=(l?LV[l-1][1]:'첫 산을 기록해 보세요')+(l&&nx?`, ${nx[1]}까지 ${num(nx[0]-n)}곳`:'');
-  for(const t of tabs){t.d=ids.filter(i=>t.n==='전국'||by[i].sd.includes(t.n)).length;t.e.children[0].textContent=num(t.d)+'곳 ';t.e.children[1].textContent=`(${pct(t.d,t.c)})`;t.e.setAttribute('aria-pressed',t.n===tab)}
+  for(const t of tabs){t.d=ids.filter(i=>t.n==='전국'||by[i].sd[0]===t.n).length;t.e.children[0].textContent=num(t.d)+'곳 ';t.e.children[1].textContent=`(${pct(t.d,t.c)})`;t.e.setAttribute('aria-pressed',t.n===tab)}
   group();ask();list();card();
 }
 const LB={"서울":[1995,1541],"인천":[1164,1762],"경기":[2519,2366],"세종":[2402,3368]};  // 겹치지 않게 옮긴 이름 자리
@@ -218,7 +218,7 @@ function mkTabs(l){
   const order='서울 인천 경기 강원 충북 충남 대전 세종 전북 전남광주 경북 대구 경남 부산 울산 제주'.split(' '),q=(a,p)=>a.sort((x,y)=>x-y)[Math.min(a.length-1,Math.floor(a.length*p))];
   tabs=['전국',...order].map(n=>{
     const s=n==='전국'?M:M.filter(m=>m.sd[0]===n),e=document.createElement('button');e.type='button';e.dataset.t=n;e.append(n==='전남광주'?'전남·광주':n,document.createElement('small'),document.createElement('b'));$('tabs').append(e);
-    const t={n,e,c:n==='전국'?M.length:M.filter(m=>m.sd.includes(n)).length};
+    const t={n,e,c:n==='전국'?M.length:M.filter(m=>m.sd[0]===n).length};
     if(n!=='전국'){t.p=l[n];const x=()=>s.map(m=>m.c[0]),y=()=>s.map(m=>m.c[1]);const p=n==='인천'?.2:.02;t.b=[q(x(),p)-150,q(y(),.02)-150,q(x(),.98)+150,q(y(),.98)+150];t.l=LB[n]||[(t.b[0]+t.b[2])/2,(t.b[1]+t.b[3])/2]}
     return t});
   $('tabs').onclick=e=>{const n=e.target.closest('[data-t]')?.dataset.t;if(n)setTab(n)};
