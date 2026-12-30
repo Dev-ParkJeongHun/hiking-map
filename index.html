@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>나만의 등산지도</title>
+<meta name="description" content="다녀온 산을 단풍색으로 칠하는 전국 등산 기록 지도. 산마다 등산 코스도 볼 수 있어요.">
+<meta property="og:title" content="나만의 등산지도">
+<meta property="og:description" content="다녀온 산을 단풍색으로 칠하는 전국 등산 기록 지도">
+<meta name="theme-color" content="#df5c3e">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <svg id="pet" viewBox="0 0 100 84" aria-hidden="true">
+    <g id="flag"><path d="M52 22V4" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><path d="M53 4q9-3 16 3-8 5-16 4z" fill="var(--sun)"/></g>
+    <path class="body" d="M8 78C2 78 2 70 7 63L38 25q14-14 27 0L94 63c5 7 5 15-1 15z"/>
+    <path d="M34 30 38 25q14-14 27 0l5 7q-5 7-10 1-5 8-11 0-6 6-15-3z" fill="var(--snow)"/>
+  </svg>
+  <div><h1>나만의 등산지도</h1><p id="count"><b id="n">0</b> / <span id="all">0</span>곳 다녀왔어요</p><p id="lv"></p></div>
+</header>
+<div id="find"><input id="q" type="search" placeholder="산 이름으로 찾기" aria-label="산 이름으로 찾기" autocomplete="off"><button id="logb" type="button" aria-expanded="false">목록</button></div>
+<nav id="tabs" aria-label="시/도"></nav>
+<section id="panel">
+  <div id="top"><h2 id="where"></h2><i><u id="bar"></u></i></div>
+  <div id="seg"><button id="s0" type="button" aria-pressed="true">모든 산</button><button id="s1" type="button" aria-pressed="false">다녀온 산</button></div>
+  <div id="list"></div>
+</section>
+<main id="map">
+  <canvas id="c" role="img" aria-label="전국 산 지도. 왼쪽 목록에서도 같은 산을 고를 수 있습니다."></canvas>
+  <p id="load">산을 불러오는 중이에요</p>
+  <div id="step" hidden><button id="back" type="button">← 이전</button><span id="crumb"></span></div>
+  <button id="rand" type="button">어디 갈까?</button>
+  <div id="zoom"><button id="zi" type="button" aria-label="확대">+</button><button id="zo" type="button" aria-label="축소">−</button></div>
+  <section id="card" hidden aria-live="polite"></section>
+  <small id="src">지도 자료: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 기여자</a>, <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps</a>, Mapzen, 산림청</small>
+  <div id="toast" role="status" hidden></div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
